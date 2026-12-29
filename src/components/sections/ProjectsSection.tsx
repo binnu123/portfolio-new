@@ -1,187 +1,116 @@
-import { ExternalLink, Github, FolderKanban, ArrowUpRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 const projects = [
   {
-    title: "SparrowBid",
-    subtitle: "Auction Based Travel Platform",
+    title: "Healthcare LMS",
+    role: "Platform Developer",
+    subtitle: "Totara Enterprise 19.1.5",
+    description: "Continuing-education platform for licensed healthcare professionals, with custom enrolment, course completion and regulatory reporting.",
+    tech: ["PHP", "Totara", "PostgreSQL", "Keycloak", "Docker"],
+    roleFilter: "platform",
+    visual: "v1",
+  },
+  {
+    title: "Enterprise IAM",
+    role: "Backend Developer",
+    subtitle: "Identity and access systems",
+    description: "Enterprise IAM capabilities covering authentication, authorization, middleware, RBAC and secure Laravel APIs.",
+    tech: ["Laravel", "PHP", "MySQL", "PostgreSQL"],
+    roleFilter: "backend",
+    visual: "v2",
+  },
+  {
+    title: "Auction & Trade APIs",
+    role: "Backend Developer",
+    subtitle: "Auction and B2B workflows",
+    description: "REST and GraphQL services supporting auction systems, B2B trade flows, order management and React integrations.",
+    tech: ["Laravel", "GraphQL", "React", "MongoDB"],
+    roleFilter: "backend",
+    visual: "v3",
+  },
+  {
+    title: "Data Platforms",
     role: "Full Stack Developer",
-    description:
-      "Auction-based hotel booking platform with global scalability and real-time bidding features.",
-    techStack: ["Node.js", "MongoDB", "PostgreSQL", "React"],
-    featured: true,
-    gradient: "from-primary to-purple-500",
-    demoUrl: "https://www.sparrowbid.com/",
-  },
-  {
-    title: "Innovative-IDM",
-    subtitle: "Industrial Identity Management",
-    role: "Backend Developer",
-    description:
-      "Enterprise-grade identity management solution with role-based access control.",
-    techStack: ["Laravel", "PostgreSQL", "React"],
-    featured: true,
-    gradient: "from-accent to-cyan-400",
-    demoUrl: "https://innovativeidm.com/",
-  },
-  {
-    title: "CASS",
-    subtitle: "AI Mental Health Platform",
-    role: "Backend Developer",
-    description:
-      "AI-driven mental health coaching platform via text interactions using NLP.",
-    techStack: ["Python", "Flask", "OpenAI", "NLP"],
-    featured: true,
-    gradient: "from-orange-500 to-rose-500",
-    demoUrl: "https://www.cass.ai/",
-  },
-  {
-    title: "Nike Equipment Builder",
-    subtitle: "Sports Equipment Ordering Platform",
-    role: "Backend Developer",
-    description:
-      "Enterprise-level equipment builder and order management system for Nike, supporting NFL, MLB, and NCAA sports. Developed scalable backend APIs to handle custom equipment configurations, multi-league workflows, secure admin access, and high-volume order processing.",
-    techStack: [
-      "Node.js",
-      "MongoDB",
-      "REST APIs",
-      "Role-Based Access Control",
-      "GraphQL",
-      "AWS",
-    ],
-    featured: true,
-    gradient: "from-orange-500 to-red-500",
-    demoUrl: "https://www.eqbuilder.com/admin/",
-  },
-  {
-    title: "Surechain",
-    subtitle: "B2B Trade Platform",
-    role: "Full Stack Developer",
-    description:
-      "Secure B2B commerce platform with role-based access control and multi-tenant architecture.",
-    techStack: ["Node.js", "Next.js", "MySQL", "PostgreSQL", "Google Cloud"],
-    featured: true,
-    gradient: "from-emerald-500 to-teal-500",
-    demoUrl: "https://surechain.ai",
-  },
-  {
-    title: "Grit-Well Platform",
-    subtitle: "Health & Wellness Web Application",
-    role: "Backend Developer",
-    description:
-      "A wellness and self-improvement platform designed to help users build healthy habits and track personal growth. Developed secure backend APIs to manage user onboarding, authentication, profile management, and scalable data handling for user-centric features.",
-    techStack: [
-      "Node.js",
-      "MongoDB",
-      "REST APIs",
-      "Authentication & Authorization",
-      "AWS",
-    ],
-    featured: false,
-    gradient: "from-teal-500 to-cyan-500",
-    demoUrl: "https://www.app.grit-well.com",
+    subtitle: "Database architecture",
+    description: "Optimized MySQL, PostgreSQL and MongoDB models for transactional workloads, reporting and semi-structured data.",
+    tech: ["PostgreSQL", "MySQL", "MongoDB", "AWS"],
+    roleFilter: "platform",
+    visual: "v4",
   },
 ];
 
 export const ProjectsSection = () => {
+  const [filter, setFilter] = useState("all");
+  const shown = projects.filter((project) => filter === "all" || project.roleFilter === filter);
+
+  const applyFilter = (value: string) => {
+    if (value === filter) return;
+    const update = () => setFilter(value);
+    const root = document as Document & {
+      startViewTransition?: (callback: () => void) => { finished: Promise<void> };
+    };
+
+    if (root.startViewTransition) {
+      root.startViewTransition(update);
+    } else {
+      document.querySelectorAll("#projects .project").forEach((card) => {
+        card.classList.add("filtering-out");
+      });
+      window.setTimeout(() => {
+        update();
+        window.requestAnimationFrame(() => {
+          document.querySelectorAll("#projects .project").forEach((card) => {
+            card.classList.remove("filtering-out");
+            card.classList.add("filter-enter");
+          });
+          window.setTimeout(() => {
+            document.querySelectorAll("#projects .project").forEach((card) => {
+              card.classList.remove("filter-enter");
+            });
+          }, 500);
+        });
+      }, 220);
+    }
+  };
+
   return (
-    <section id="projects" className="py-32 relative overflow-hidden">
-      {/* Background elements */}
-      <div className="absolute top-1/4 right-0 w-96 h-96 bg-primary/10 rounded-full blur-3xl" />
-      <div className="absolute bottom-1/4 left-0 w-80 h-80 bg-accent/10 rounded-full blur-3xl" />
-
-      <div className="container mx-auto px-6 relative z-10">
-        {/* Section Header */}
-        <div className="text-center mb-20">
-          <h2 className="text-5xl md:text-6xl font-display font-bold text-foreground">
-            Featured <span className="gradient-text">Projects</span>
-          </h2>
+    <section id="projects">
+      <div className="wrap">
+        <div className="sec-head reveal">
+          <p className="eyebrow">Professional Work</p>
+          <h2>Systems built <em className="serif">to ship.</em></h2>
+          <p className="sub">Enterprise platforms and production systems — from healthcare learning to identity and data.</p>
         </div>
-
-        {/* Projects Bento Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.map((project, index) => (
-            <div
+        <div className="filters" role="group" aria-label="Filter work by role">
+          {[
+            ["all", "All Work"],
+            ["platform", "Platform"],
+            ["backend", "Backend"],
+          ].map(([value, label]) => (
+            <button key={value} className={`filter ${filter === value ? "on" : ""}`} onClick={() => applyFilter(value)}>
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="projects">
+          {shown.map((project, index) => (
+            <article
+              className="project"
               key={project.title}
-              className={`card-modern overflow-hidden group ${
-                index === 0 ? "lg:col-span-2" : ""
-              }`}
+              style={{ viewTransitionName: `project-${project.title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}` }}
             >
-              {/* Gradient header */}
-              <div className={`h-2 bg-gradient-to-r ${project.gradient}`} />
-
-              <div className="p-8">
-                {/* Header */}
-                <div className="flex items-start justify-between mb-4">
-                  <div>
-                    <h3 className="text-xl font-display font-bold text-foreground group-hover:gradient-text transition-all">
-                      {project.title}
-                    </h3>
-                    <p className="text-primary text-sm font-medium">
-                      {project.subtitle}
-                    </p>
-                  </div>
-                  <span className="text-xs text-muted-foreground glass px-3 py-1.5 rounded-full">
-                    {project.role}
-                  </span>
-                </div>
-
-                <p className="text-muted-foreground leading-relaxed mb-6">
-                  {project.description}
-                </p>
-
-                {/* Tech Stack */}
-                <div className="flex flex-wrap gap-2 mb-6">
-                  {project.techStack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary border border-primary/20"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                {/* Actions */}
-                <div className="flex gap-3">
-                  {project.codeUrl && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      asChild
-                      className="rounded-full group/btn glass"
-                    >
-                      <a
-                        href={project.codeUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Github size={14} />
-                        <span>Code</span>
-                      </a>
-                    </Button>
-                  )}
-
-                  {project.demoUrl && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      asChild
-                      className="rounded-full group/btn glass"
-                    >
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <ArrowUpRight size={14} />
-                        <span>Demo</span>
-                      </a>
-                    </Button>
-                  )}
-                </div>
+              <div className={`p-visual ${project.visual}`}>
+                <span className="idx">{String(index + 1).padStart(2, "0")}</span>
+                <span className="p-name">{project.title}</span>
               </div>
-            </div>
+              <div className="p-body">
+                <p className="role-tag">{project.role}</p>
+                <h3>{project.title}</h3>
+                <p className="sub">{project.subtitle}</p>
+                <p className="desc">{project.description}</p>
+                <div className="tags">{project.tech.map((tech) => <span className="tag" key={tech}>{tech}</span>)}</div>
+              </div>
+            </article>
           ))}
         </div>
       </div>
